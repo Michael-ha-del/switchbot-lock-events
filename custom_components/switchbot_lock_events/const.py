@@ -8,3 +8,5 @@ SERVICE_UUIDS = (
 )
 LOCK_ULTRA_MARKERS = (bytes.fromhex("0010a5b8"), bytes.fromhex("0110a5b8"))
 OBSERVED_PAYLOAD_LENGTH = 15
+# Last payload byte on keypad operations; differs between keypads (upstream: 0xF0).
+KEYPAD_ID = 0x30

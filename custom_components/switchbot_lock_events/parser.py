@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .const import OBSERVED_PAYLOAD_LENGTH
+from .const import KEYPAD_ID, OBSERVED_PAYLOAD_LENGTH
 
 LOCK_STATES = (
     "locked", "unlocked", "locking", "unlocking", "locking_stopped",
@@ -29,7 +29,7 @@ def parse(payload: bytes) -> Observation | None:
     status = (payload[7] & 0x78) >> 3
     if payload[12:] == bytes(3):
         tail = "00_00_00"
-    elif payload[14] == 0xF0:
+    elif payload[14] == KEYPAD_ID:
         tail = TAIL_PATTERNS.get(payload[12], "other")
     else:
         tail = "other"
@@ -39,7 +39,7 @@ def parse(payload: bytes) -> Observation | None:
         door_open=bool(payload[8] & 0x10),
         tail_pattern=tail,
         credential_byte_nonzero=bool(payload[13]),
-        final_byte_pattern={0: "00", 0xF0: "f0"}.get(payload[14], "other"),
+        final_byte_pattern={0: "00", KEYPAD_ID: "f0"}.get(payload[14], "other"),
         # Diagnostic method byte only; never export the credential byte at offset 13.
-        method_code=f"{payload[12]:02x}" if payload[14] == 0xF0 else None,
+        method_code=f"{payload[12]:02x}" if payload[14] == KEYPAD_ID else None,
     )
